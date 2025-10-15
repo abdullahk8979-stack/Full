@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Seller Public Page</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin:0; background:#f8f8f8; }
+    header { background:#2e7d32; color:#fff; padding:15px; display:flex; justify-content:space-between; align-items:center; }
+    header h1 { margin:0; font-size:20px; }
+    .search-bar input { padding:5px; width:250px; }
+    .icon { cursor:pointer; margin-left:15px; }
+
+    .seller-info { background:#fff; margin:20px; padding:20px; border-radius:10px; display:flex; align-items:center; box-shadow:0 2px 5px rgba(0,0,0,0.1); }
+    .seller-info img { width:80px; height:80px; border-radius:50%; margin-right:20px; }
+    .seller-details h2 { margin:0; }
+    .follow-btn { background:#2e7d32; color:#fff; border:none; padding:8px 15px; border-radius:5px; cursor:pointer; }
+
+    .tabs { display:flex; margin:20px; }
+    .tabs button { flex:1; padding:10px; cursor:pointer; border:none; background:#ddd; }
+    .tabs button.active { background:#2e7d32; color:#fff; }
+    .tab-content { background:#fff; margin:20px; padding:20px; border-radius:10px; box-shadow:0 2px 5px rgba(0,0,0,0.1); }
+
+    /* Filter */
+    .filters { margin-bottom:15px; display:flex; gap:15px; }
+    .filters select, .filters input { padding:6px; }
+
+    /* Product Grid */
+    .product-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:20px; }
+    .product-card { background:#fafafa; padding:15px; border-radius:10px; text-align:center; box-shadow:0 2px 5px rgba(0,0,0,0.1); }
+    .product-card img { width:100%; height:150px; object-fit:cover; border-radius:8px; }
+    .product-card h3 { margin:10px 0; }
+    .price { color:#e53935; font-weight:bold; }
+
+    /* Pagination */
+    .pagination { display:flex; justify-content:center; margin-top:20px; }
+    .pagination button { padding:8px 12px; margin:0 5px; border:none; background:#ddd; cursor:pointer; border-radius:5px; }
+    .pagination button.active { background:#2e7d32; color:#fff; }
+
+    /* Reviews */
+    .review { border-bottom:1px solid #ddd; padding:10px 0; }
+    .review h4 { margin:0; }
+    .stars { color:gold; }
+    .reply { margin-left:20px; font-style:italic; color:#555; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🌱 Smart Farmer</h1>
+  <div class="search-bar">
+    <input type="text" placeholder="Search products...">
+  </div>
+  <div>
+    <span class="icon">🛒</span>
+    <span class="icon">👤</span>
+  </div>
+</header>
+
+<!-- Seller Info -->
+<section class="seller-info">
+  <img src="https://via.placeholder.com/80" alt="Seller">
+  <div class="seller-details">
+    <h2>Green Agro Ltd.</h2>
+    <p>⭐ 4.8 (120 reviews)</p>
+    <p>Since: 2020 | Dhaka, Bangladesh</p>
+    <button class="follow-btn">+ Follow Seller</button>
+  </div>
+</section>
+
+<!-- Tabs -->
+<div class="tabs">
+  <button class="tab-link active" onclick="openTab(event,'products')">Products</button>
+  <button class="tab-link" onclick="openTab(event,'about')">About Seller</button>
+  <button class="tab-link" onclick="openTab(event,'reviews')">Reviews</button>
+</div>
+
+<!-- Products Tab -->
+<div id="products" class="tab-content">
+  <h2>Products</h2>
+
+  <!-- Filters -->
+  <div class="filters">
+    <select id="categoryFilter">
+      <option value="all">All Categories</option>
+      <option value="vegetable">Vegetables</option>
+      <option value="fruit">Fruits</option>
+      <option value="grain">Grains</option>
+    </select>
+    <input type="number" id="minPrice" placeholder="Min Price">
+    <input type="number" id="maxPrice" placeholder="Max Price">
+    <button onclick="applyFilters()">Filter</button>
+  </div>
+
+  <!-- Product Grid -->
+  <div id="productGrid" class="product-grid"></div>
+
+  <!-- Pagination -->
+  <div class="pagination" id="pagination"></div>
+</div>
+
+<!-- About Seller -->
+<div id="about" class="tab-content" style="display:none;">
+  <h2>About Seller</h2>
+  <p>Green Agro Ltd. একটি বিশ্বাসযোগ্য কৃষি প্রতিষ্ঠান। আমরা বিভিন্ন শাকসবজি, ফলমূল এবং কৃষি পণ্য বিক্রি করে থাকি।</p>
+  <p>📦 Delivery within 2–3 days</p>
+  <p>📞 Contact: +880 123456789</p>
+</div>
+
+<!-- Reviews -->
+<div id="reviews" class="tab-content" style="display:none;">
+  <h2>Customer Reviews</h2>
+  <div class="review">
+    <h4>Rahim Uddin <span class="stars">⭐⭐⭐⭐⭐</span></h4>
+    <p>খুব ভালো মানের পণ্য।</p>
+    <p class="reply">Seller Reply: ধন্যবাদ ভাই, আবার আসবেন।</p>
+  </div>
+  <div class="review">
+    <h4>Shila Khatun <span class="stars">⭐⭐⭐⭐</span></h4>
+    <p>ডেলিভারি একটু দেরি হয়েছে তবে পণ্য ভালো।</p>
+  </div>
+</div>
+
+<script>
+/* Dummy Products */
+const products = [
+  {name:"Tomato", price:120, category:"vegetable", img:"https://via.placeholder.com/200"},
+  {name:"Potato", price:40, category:"vegetable", img:"https://via.placeholder.com/200"},
+  {name:"Mango", price:150, category:"fruit", img:"https://via.placeholder.com/200"},
+  {name:"Rice", price:60, category:"grain", img:"https://via.placeholder.com/200"},
+  {name:"Wheat", price:55, category:"grain", img:"https://via.placeholder.com/200"},
+  {name:"Banana", price:90, category:"fruit", img:"https://via.placeholder.com/200"},
+  {name:"Carrot", price:70, category:"vegetable", img:"https://via.placeholder.com/200"},
+  {name:"Apple", price:220, category:"fruit", img:"https://via.placeholder.com/200"},
+  {name:"Onion", price:100, category:"vegetable", img:"https://via.placeholder.com/200"},
+];
+
+let currentPage = 1;
+const itemsPerPage = 6;
+
+function renderProducts() {
+  const grid = document.getElementById("productGrid");
+  grid.innerHTML = "";
+
+  const start = (currentPage-1)*itemsPerPage;
+  const end = start + itemsPerPage;
+  const paginatedItems = filteredProducts.slice(start, end);
+
+  paginatedItems.forEach(p => {
+    const card = `
+      <div class="product-card">
+        <img src="${p.img}" alt="">
+        <h3>${p.name}</h3>
+        <p class="price">৳ ${p.price}</p>
+        <button>View Product</button>
+      </div>`;
+    grid.innerHTML += card;
+  });
+
+  renderPagination();
+}
+
+function renderPagination() {
+  const pagination = document.getElementById("pagination");
+  pagination.innerHTML = "";
+
+  const totalPages = Math.ceil(filteredProducts.length/itemsPerPage);
+
+  for(let i=1; i<=totalPages; i++) {
+    pagination.innerHTML += `<button class="${i===currentPage?'active':''}" onclick="goToPage(${i})">${i}</button>`;
+  }
+}
+
+function goToPage(page) {
+  currentPage = page;
+  renderProducts();
+}
+
+/* Filtering */
+let filteredProducts = [...products];
+
+function applyFilters() {
+  const category = document.getElementById("categoryFilter").value;
+  const minPrice = parseFloat(document.getElementById("minPrice").value) || 0;
+  const maxPrice = parseFloat(document.getElementById("maxPrice").value) || Infinity;
+
+  filteredProducts = products.filter(p => 
+    (category==="all" || p.category===category) &&
+    p.price>=minPrice && p.price<=maxPrice
+  );
+
+  currentPage = 1;
+  renderProducts();
+}
+
+/* Tabs */
+function openTab(evt, tabName) {
+  let i, tabcontent, tablinks;
+  tabcontent = document.getElementsByClassName("tab-content");
+  for (i = 0; i < tabcontent.length; i++) {
+    tabcontent[i].style.display = "none";
+  }
+  tablinks = document.getElementsByClassName("tab-link");
+  for (i = 0; i < tablinks.length; i++) {
+    tablinks[i].classList.remove("active");
+  }
+  document.getElementById(tabName).style.display = "block";
+  evt.currentTarget.classList.add("active");
+}
+
+/* Initialize */
+applyFilters();
+</script>
+
+</body>
+</html>
